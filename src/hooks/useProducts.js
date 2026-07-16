@@ -1,84 +1,51 @@
 import { useState, useEffect, useCallback } from 'react';
-import useProductStore from '../store/productStore';
-import productService from '../services/productService';
+import useProductStore from '../store/slices/productSlice';
+import productApi from '../services/api/productApi';
 
-const useProducts = (initialFilters = {}) => {
+const useProducts = () => {
   const {
     products,
     loading,
     error,
+    total,
     totalPages,
     currentPage,
     filters,
+    fetchProducts,
     setFilters,
-    fetchProducts
+    clearFilters,
   } = useProductStore();
 
   const [categories, setCategories] = useState([]);
-  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [brands, setBrands] = useState([]);
 
-  // Load categories
+  // Load categories and brands
   useEffect(() => {
-    const loadCategories = async () => {
+    const loadFilters = async () => {
       try {
-        const res = await productService.getCategories();
-        setCategories(res.categories);
-      } catch (err) {
-        console.error('Failed to load categories', err);
+        const [catRes, brandRes] = await Promise.all([
+          productApi.getCategories(),
+          productApi.getBrands(),
+        ]);
+        setCategories(catRes.data.categories || []);
+        setBrands(brandRes.data.brands || []);
+      } catch (error) {
+        console.error('Failed to load filters:', error);
       }
     };
-    loadCategories();
+    loadFilters();
   }, []);
 
-  // Load featured products
-  useEffect(() => {
-    const loadFeatured = async () => {
-      try {
-        const res = await productService.getAllProducts({ limit: 8 });
-        setFeaturedProducts(res.products);
-      } catch (err) {
-        console.error('Failed to load featured products', err);
-      }
-    };
-    loadFeatured();
-  }, []);
-
-  // Apply filters
-  const applyFilters = useCallback((newFilters) => {
-    setFilters({ ...filters, ...newFilters, page: 1 });
-  }, [filters, setFilters]);
-
-  // Change page
-  const changePage = useCallback((page) => {
-    setFilters({ ...filters, page });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [filters, setFilters]);
-
-  // Search products
   const searchProducts = useCallback((searchTerm) => {
-    setFilters({ ...filters, search: searchTerm, page: 1 });
-  }, [filters, setFilters]);
-
-  // Clear all filters
-  const clearFilters = useCallback(() => {
-    setFilters({
-      page: 1,
-      limit: 12,
-      category: 'all',
-      sort: 'createdAt',
-      search: '',
-      minPrice: '',
-      maxPrice: ''
-    });
+    setFilters({ search: searchTerm, page: 1 });
   }, [setFilters]);
 
-  // Get single product
   const getProduct = useCallback(async (id) => {
     try {
-      const res = await productService.getProductById(id);
-      return res.product;
-    } catch (err) {
-      console.error('Failed to load product', err);
+      const response = await productApi.getById(id);
+      return response.data.product;
+    } catch (error) {
+      console.error('Failed to load product:', error);
       return null;
     }
   }, []);
@@ -87,16 +54,16 @@ const useProducts = (initialFilters = {}) => {
     products,
     loading,
     error,
+    total,
     totalPages,
     currentPage,
     filters,
     categories,
-    featuredProducts,
-    applyFilters,
-    changePage,
-    searchProducts,
-    clearFilters,
+    brands,
     fetchProducts,
+    setFilters,
+    clearFilters,
+    searchProducts,
     getProduct,
   };
 };

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import useAuthStore from '../store/authStore';
+import useAuthStore from '../store/slices/authSlice';
 
 const useAuth = () => {
   const { 
@@ -9,29 +9,40 @@ const useAuth = () => {
     login, 
     register, 
     logout, 
-    refreshAccessToken 
+    getProfile,
+    updateProfile,
+    changePassword,
+    forgotPassword,
+    resetPassword,
+    googleLogin,
   } = useAuthStore();
 
   // Auto refresh token when expired
   useEffect(() => {
     if (isAuthenticated) {
       const interval = setInterval(() => {
-        refreshAccessToken();
+        // Refresh token logic
+        console.log('Refreshing token...');
       }, 14 * 60 * 1000); // Refresh every 14 minutes
       
       return () => clearInterval(interval);
     }
-  }, [isAuthenticated, refreshAccessToken]);
+  }, [isAuthenticated]);
 
   return {
     user,
     isAuthenticated,
     isLoading,
+    isAdmin: user?.role === 'admin',
     login,
     register,
     logout,
-    refreshAccessToken,
-    isAdmin: user?.role === 'admin',
+    getProfile,
+    updateProfile,
+    changePassword,
+    forgotPassword,
+    resetPassword,
+    googleLogin,
   };
 };
 

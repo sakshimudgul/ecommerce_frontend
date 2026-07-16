@@ -1,23 +1,21 @@
-import { useEffect, useState } from 'react';
-import useCartStore from '../store/cartStore';
-import useAuthStore from '../store/authStore';
-import toast from 'react-hot-toast';
+import { useEffect } from 'react';
+import useCartStore from '../store/slices/cartSlice';
+import useAuthStore from '../store/slices/authSlice';
 
 const useCart = () => {
   const { 
     items, 
     isLoading, 
+    totalItems, 
+    subtotal, 
     fetchCart, 
     addToCart, 
     updateQuantity, 
     removeFromCart, 
     clearCart,
-    getTotalItems,
-    getTotalPrice
   } = useCartStore();
   
   const { isAuthenticated } = useAuthStore();
-  const [isAdding, setIsAdding] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -25,44 +23,15 @@ const useCart = () => {
     }
   }, [isAuthenticated, fetchCart]);
 
-  const handleAddToCart = async (productId, quantity = 1) => {
-    setIsAdding(true);
-    try {
-      const result = await addToCart(productId, quantity);
-      if (result.success) {
-        toast.success('Added to cart!');
-      } else {
-        toast.error(result.error || 'Failed to add to cart');
-      }
-      return result;
-    } finally {
-      setIsAdding(false);
-    }
-  };
-
-  const handleUpdateQuantity = async (productId, quantity) => {
-    if (quantity <= 0) {
-      await removeFromCart(productId);
-      toast.success('Removed from cart');
-    } else {
-      await updateQuantity(productId, quantity);
-    }
-  };
-
-  const handleRemoveItem = async (productId) => {
-    await removeFromCart(productId);
-    toast.success('Item removed');
-  };
-
   return {
     items,
     isLoading,
-    isAdding,
-    totalItems: getTotalItems(),
-    totalPrice: getTotalPrice(),
-    addToCart: handleAddToCart,
-    updateQuantity: handleUpdateQuantity,
-    removeFromCart: handleRemoveItem,
+    totalItems,
+    subtotal,
+    fetchCart,
+    addToCart,
+    updateQuantity,
+    removeFromCart,
     clearCart,
   };
 };

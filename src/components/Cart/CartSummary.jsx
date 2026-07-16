@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import useCartStore from '../../store/cartStore';
+import useCart from '../../hooks/useCart';
+import CouponInput from './CouponInput';
 
 const CartSummary = () => {
-  const { getTotalPrice, items } = useCartStore();
-  const subtotal = getTotalPrice();
+  const { items, subtotal, totalItems } = useCart();
+
   const shipping = subtotal > 100 ? 0 : 10;
-  const tax = subtotal * 0.1;
+  const tax = subtotal * 0.10;
   const total = subtotal + shipping + tax;
 
   return (
@@ -30,11 +31,13 @@ const CartSummary = () => {
         </div>
         
         {shipping > 0 && subtotal < 100 && (
-          <p className="text-xs text-green-600">Add ${(100 - subtotal).toFixed(2)} more for free shipping!</p>
+          <p className="text-xs text-green-600">
+            Add ${(100 - subtotal).toFixed(2)} more for free shipping!
+          </p>
         )}
         
         <div className="flex justify-between">
-          <span className="text-gray-600">Estimated Tax</span>
+          <span className="text-gray-600">Tax (10%)</span>
           <span>${tax.toFixed(2)}</span>
         </div>
         
@@ -45,12 +48,14 @@ const CartSummary = () => {
           </div>
         </div>
       </div>
-      
+
+      <CouponInput />
+
       <Link
         to="/checkout"
         className="btn-primary w-full text-center mt-6 block"
       >
-        Proceed to Checkout
+        Proceed to Checkout ({totalItems} items)
       </Link>
       
       <Link

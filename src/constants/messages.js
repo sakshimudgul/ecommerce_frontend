@@ -1,0 +1,17 @@
+export const MESSAGES = {
+  LOGIN_SUCCESS: 'Welcome back!',
+  LOGIN_ERROR: 'Invalid email or password',
+  REGISTER_SUCCESS: 'Registration successful!',
+  REGISTER_ERROR: 'Registration failed',
+  LOGOUT_SUCCESS: 'Logged out successfully',
+  ADD_TO_CART_SUCCESS: 'Added to cart!',
+  ADD_TO_CART_ERROR: 'Failed to add to cart',
+  REMOVE_FROM_CART_SUCCESS: 'Removed from cart',
+  REMOVE_FROM_CART_ERROR: 'Failed to remove from cart',
+  ORDER_PLACED_SUCCESS: 'Order placed successfully!',
+  ORDER_PLACED_ERROR: 'Failed to place order',
+  PROFILE_UPDATE_SUCCESS: 'Profile updated successfully',
+  PROFILE_UPDATE_ERROR: 'Failed to update profile',
+  PASSWORD_CHANGE_SUCCESS: 'Password changed successfully',
+  PASSWORD_CHANGE_ERROR: 'Failed to change password',
+};

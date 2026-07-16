@@ -1,8 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FiPackage, FiCheckCircle, FiTruck, FiHome, FiXCircle } from 'react-icons/fi';
-import useOrders from '../hooks/useOrders';
-
 
 const OrderStatus = ({ status }) => {
   const steps = [
@@ -12,7 +10,7 @@ const OrderStatus = ({ status }) => {
     { key: 'delivered', label: 'Delivered', icon: FiHome },
   ];
 
-  const currentStepIndex = steps.findIndex(step => step.key === status);
+  const currentStepIndex = steps.findIndex((step) => step.key === status);
   const isCancelled = status === 'cancelled';
 
   if (isCancelled) {
@@ -28,22 +26,22 @@ const OrderStatus = ({ status }) => {
   }
 
   return (
-    <div className="py-6">
+    <div className="py-6 px-4">
       <div className="flex justify-between relative">
         {steps.map((step, index) => {
           const isCompleted = index <= currentStepIndex;
           const Icon = step.icon;
-          
+
           return (
             <div key={step.key} className="flex-1 text-center relative">
-              {/* Connecting Line */}
               {index < steps.length - 1 && (
-                <div className={`absolute top-5 left-1/2 w-full h-0.5 -translate-y-1/2 ${
-                  index < currentStepIndex ? 'bg-primary-500' : 'bg-gray-300'
-                }`} />
+                <div
+                  className={`absolute top-5 left-1/2 w-full h-0.5 -translate-y-1/2 ${
+                    index < currentStepIndex ? 'bg-primary-500' : 'bg-gray-300'
+                  }`}
+                />
               )}
-              
-              {/* Step Circle */}
+
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -52,12 +50,15 @@ const OrderStatus = ({ status }) => {
                   isCompleted ? 'bg-primary-500 text-white' : 'bg-gray-300 text-gray-500'
                 }`}
               >
-                <Icon />
+                <Icon className="w-5 h-5" />
               </motion.div>
-              
-              {/* Step Label */}
+
               <div className="mt-2">
-                <p className={`text-sm font-medium ${isCompleted ? 'text-primary-600' : 'text-gray-400'}`}>
+                <p
+                  className={`text-sm font-medium ${
+                    isCompleted ? 'text-primary-600' : 'text-gray-400'
+                  }`}
+                >
                   {step.label}
                 </p>
               </div>

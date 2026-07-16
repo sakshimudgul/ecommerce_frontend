@@ -1,12 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FiTrash2, FiPlus, FiMinus } from 'react-icons/fi';
 import { motion } from 'framer-motion';
-import useCartStore from '../../store/cartStore';
-import useCart from '../hooks/useCart';
+import { FiTrash2, FiPlus, FiMinus } from 'react-icons/fi';
+import useCart from '../../hooks/useCart';
 
 const CartItem = ({ item }) => {
-  const { updateQuantity, removeFromCart } = useCartStore();
+  const { updateQuantity, removeFromCart } = useCart();
+
+  const discountedPrice = item.product?.discount > 0
+    ? item.product.price * (1 - item.product.discount / 100)
+    : item.product?.price || 0;
+
+  if (!item.product) return null;
 
   return (
     <motion.div
@@ -15,50 +20,53 @@ const CartItem = ({ item }) => {
       exit={{ opacity: 0, x: 20 }}
       className="flex gap-4 p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow"
     >
-      <Link to={`/products/${item.Product.id}`}>
-        <img 
-          src={item.Product.imageUrl || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100'} 
-          alt={item.Product.name} 
+      <Link to={`/products/${item.productId}`}>
+        <img
+          src={item.product.images?.[0] || 'https://via.placeholder.com/100'}
+          alt={item.product.name}
           className="w-24 h-24 object-cover rounded-lg"
         />
       </Link>
-      
+
       <div className="flex-1">
-        <Link to={`/products/${item.Product.id}`}>
-          <h3 className="font-semibold text-lg hover:text-primary-600 transition-colors">
-            {item.Product.name}
+        <Link to={`/products/${item.productId}`}>
+          <h3 className="font-semibold hover:text-primary-600 transition-colors">
+            {item.product.name}
           </h3>
         </Link>
-        <p className="text-gray-500 text-sm mb-2">{item.Product.category}</p>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <p className="text-sm text-gray-500">{item.product.category?.name}</p>
+        
+        <div className="flex items-center justify-between mt-2">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => updateQuantity(item.productId, item.quantity - 1)}
               className="p-1 rounded-lg hover:bg-gray-100 transition-colors"
             >
-              <FiMinus />
+              <FiMinus className="w-4 h-4" />
             </button>
-            <span className="w-12 text-center font-medium">{item.quantity}</span>
+            <span className="w-10 text-center font-medium">{item.quantity}</span>
             <button
               onClick={() => updateQuantity(item.productId, item.quantity + 1)}
               className="p-1 rounded-lg hover:bg-gray-100 transition-colors"
-              disabled={item.quantity >= item.Product.stock}
+              disabled={item.quantity >= item.product.stock}
             >
-              <FiPlus />
+              <FiPlus className="w-4 h-4" />
             </button>
           </div>
           <div className="text-right">
-            <p className="font-bold text-primary-600">${(item.Product.price * item.quantity).toFixed(2)}</p>
-            <p className="text-sm text-gray-500">${item.Product.price} each</p>
+            <p className="font-bold text-primary-600">
+              ${(discountedPrice * item.quantity).toFixed(2)}
+            </p>
+            <p className="text-sm text-gray-500">${discountedPrice.toFixed(2)} each</p>
           </div>
         </div>
       </div>
-      
+
       <button
         onClick={() => removeFromCart(item.productId)}
         className="text-red-500 hover:text-red-700 transition-colors p-2"
       >
-        <FiTrash2 />
+        <FiTrash2 className="w-5 h-5" />
       </button>
     </motion.div>
   );
